@@ -7804,6 +7804,8 @@ namespace zg
             public int OverwriteMode { get; set; } = 2;
             public string Password { get; set; } = string.Empty;
             public string AttributeFilter { get; set; } = "X";
+            public bool PropagateMarkOfWeb { get; set; } = true;
+            public string? MarkOfWebZone { get; set; }
             public List<string> Inclusions { get; } = new();
             public List<string> Exclusions { get; } = new();
         }
@@ -7818,6 +7820,11 @@ namespace zg
                     WriteLocalizedError("ExtractArchiveNotFound", "Archive not found: {0}", options.ArchivePath);
                     return ExitCode.FileDoesNotExists;
                 }
+
+                // Snapshot the archive zone once, before any extraction or publication.
+                options.MarkOfWebZone = options.PropagateMarkOfWeb ? MarkOfWeb.Read(options.ArchivePath) : null;
+                if (!options.PropagateMarkOfWeb)
+                    Console.Error.WriteLine(GetLocalizedString("ExtractMotWDisabled", "Warning: Internet-origin propagation is disabled for this extraction (M0)."));
 
                 var safety = CheckZipBomb(options.ArchivePath);
                 if (safety.Blocked)
@@ -8050,10 +8057,7 @@ namespace zg
                 if (File.Exists(destinationPath) && !ResolveExtractionOverwrite(destinationPath, ref overwriteAll, ref skipAll))
                     continue;
 
-                File.Copy(sourcePath, destinationPath, true);
-                File.SetLastWriteTime(destinationPath, File.GetLastWriteTime(sourcePath));
-                if (IsWindows())
-                    File.SetAttributes(destinationPath, File.GetAttributes(sourcePath));
+                MarkOfWeb.CopyForExtraction(sourcePath, destinationPath, options.MarkOfWebZone);
                 extractedFiles++;
                 if (IsVerbose && !IsSilent)
                     Console.WriteLine(relativePath);
@@ -8121,7 +8125,7 @@ namespace zg
             try
             {
                 foreach (string file in Directory.EnumerateFiles(stagingRoot, "*", SearchOption.AllDirectories))
-                    File.SetAttributes(file, FileAttributes.Normal);
+                    File.SetAttributes(file, File.GetAttributes(file) & ~FileAttributes.ReadOnly);
                 Directory.Delete(stagingRoot, true);
             }
             catch when (!IsVerbose)
@@ -8189,6 +8193,7 @@ namespace zg
             else if (option is "N0" or "N1") options.CreateArchiveSubfolder = option == "N1";
             else if (option is "O0" or "O1" or "O2") options.OverwriteMode = option[1] - '0';
             else if (option is "K0" or "K1") DoShowProgress = option == "K1";
+            else if (option is "M0" or "M1") options.PropagateMarkOfWeb = option == "M1";
             else if (option.StartsWith('P'))
             {
                 string password = argument.Length > 1 ? argument.Substring(1) : string.Empty;
@@ -8281,10 +8286,7 @@ namespace zg
                     Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
                     if (!File.Exists(destinationPath) || ResolveExtractionOverwrite(destinationPath, ref overwriteAll, ref skipAll))
                     {
-                        File.Copy(sourcePath, destinationPath, true);
-                        File.SetLastWriteTime(destinationPath, File.GetLastWriteTime(sourcePath));
-                        if (IsWindows())
-                            File.SetAttributes(destinationPath, File.GetAttributes(sourcePath));
+                        MarkOfWeb.CopyForExtraction(sourcePath, destinationPath, options.MarkOfWebZone);
                         extractedFiles++;
                     }
                     progress?.Tick(index + 1, archivePath);
@@ -8298,8 +8300,7 @@ namespace zg
             }
             finally
             {
-                if (Directory.Exists(stagingRoot))
-                    Directory.Delete(stagingRoot, true);
+                DeleteExtractionStagingFolder(stagingRoot);
             }
         }
 

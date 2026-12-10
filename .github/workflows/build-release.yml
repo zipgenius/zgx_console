@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Existing release tag (for example v10.0.2); leave empty to build only on main'
+        description: 'Existing release tag (for example v10.0.3); leave empty to build only on main'
         type: string
         required: false
         default: ''
@@ -31,11 +31,11 @@ jobs:
           build=$((RUN_NUMBER * 10 + RUN_ATTEMPT))
           test "$RUN_ATTEMPT" -le 9
           test "$build" -le 65534
-          version="10.0.2.$build"
+          version="10.0.3.$build"
           if [ "$REF_TYPE" = tag ]; then
             case "$REF_NAME" in
-              v10.0.2|"v$version") ;;
-              *) echo "Tag must be v10.0.2 or v$version" >&2; exit 1 ;;
+              v10.0.3|"v$version") ;;
+              *) echo "Tag must be v10.0.3 or v$version" >&2; exit 1 ;;
             esac
           fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
@@ -89,6 +89,13 @@ jobs:
         env:
           ZG_TEST_APP: ${{ github.workspace }}/artifacts/publish/${{ matrix.rid }}/zg${{ runner.os == 'Windows' && '.exe' || '' }}
         run: python zgx/tests/archive_test_smoke.py
+      - name: Verify MotW publication and failure handling
+        run: dotnet run --project Tests/MarkOfWeb/MarkOfWeb.Tests.csproj --verbosity quiet
+      - name: Verify MotW extraction commands
+        if: matrix.rid != 'win-arm64'
+        env:
+          ZG_TEST_APP: ${{ github.workspace }}/artifacts/publish/${{ matrix.rid }}/zg${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: python zgx/tests/motw_smoke.py
       - name: Verify Linux CAB and WIM
         if: runner.os == 'Linux'
         env:

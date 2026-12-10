@@ -322,4 +322,5 @@
   <data name="sfxWriterError14" xml:space="preserve"><value>SFX writing was incomplete.</value></data>
   <data name="sfxWriterError15" xml:space="preserve"><value>Invalid ICO icon.</value></data>
   <data name="sfxWriterError16" xml:space="preserve"><value>Incomplete ICO icon.</value></data>
+  <data name="ExtractMotWDisabled" xml:space="preserve"><value>Warning: Internet-origin propagation is disabled for this extraction (M0).</value></data>
 </root>

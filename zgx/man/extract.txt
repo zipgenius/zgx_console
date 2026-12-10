@@ -10,6 +10,7 @@ Extracts files from an archive. The destination is mandatory. Use -curr to extra
 ]O0 | O1 | O2
              Always overwrite, always skip, or ask when a file exists. Default: O2.
 ]Ppassword   Password used to decrypt protected entries. P0 means no password. Interactive sessions securely request a missing or incorrect password up to three times. No prompt is shown with --silent or redirected input.
+]M0 | M1    Disable or enable Internet-origin (Mark-of-the-Web) inheritance on Windows. Default: M1. M0 applies only to this extraction and does not remove existing tags. A warning remains visible with --silent.
 ]K0 | K1    Hide or show the progress indicator. Default: K1.
 ]Dattributes
              Extract files having A, H, R, S or Z attributes. X accepts any attribute.

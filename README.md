@@ -1,6 +1,6 @@
 # ZipGenius X Console
 
-Standalone command-line archive utility, extracted from ZipGenius X. Current product version: **10.0.2**. License: **GPL-3.0-only**, with separately licensed dependencies.
+Standalone command-line archive utility, extracted from ZipGenius X. Current product version: **10.0.3**. License: **GPL-3.0-only**, with separately licensed dependencies.
 
 ## Install and use
 
@@ -35,7 +35,7 @@ dotnet run --project zgx/zg.csproj -- -help
 
 SFX terminal and desktop templates are built automatically for the current runtime. The first build restores NuGet packages and publishes self-contained SFX templates; network access is required. Everything needed is inside this repository.
 
-Every local build allocates the next revision in `.build/build-number.txt`, starting at 1: `10.0.2.1`, `10.0.2.2`, etc. Run local builds serially. To assign a common number to multiple platforms, pass `-p:BuildNumber=N`. The counter is local, ignored by Git, and independent across clones. Revisions must be 1..65534; the target fails explicitly on overflow. CI uses `github.run_number * 10 + github.run_attempt`, shared across its platform jobs, so reruns get a new revision (up to nine attempts per run). The workflow rejects exhaustion instead of wrapping.
+Every local build allocates the next revision in `.build/build-number.txt`, starting at 1: `10.0.3.1`, `10.0.3.2`, etc. Run local builds serially. To assign a common number to multiple platforms, pass `-p:BuildNumber=N`. The counter is local, ignored by Git, and independent across clones. Revisions must be 1..65534; the target fails explicitly on overflow. CI uses `github.run_number * 10 + github.run_attempt`, shared across its platform jobs, so reruns get a new revision (up to nine attempts per run). The workflow rejects exhaustion instead of wrapping.
 
 ## Distributions
 

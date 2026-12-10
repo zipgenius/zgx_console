@@ -211,4 +211,5 @@
   <data name="sfxWriterError14" xml:space="preserve"><value>Scrittura SFX incompleta.</value></data>
   <data name="sfxWriterError15" xml:space="preserve"><value>Icona ICO non valida.</value></data>
   <data name="sfxWriterError16" xml:space="preserve"><value>Icona ICO incompleta.</value></data>
+  <data name="ExtractMotWDisabled" xml:space="preserve"><value>Avviso: la propagazione della provenienza Internet è disattivata per questa estrazione (M0).</value></data>
 </root>

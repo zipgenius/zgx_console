@@ -10,6 +10,7 @@ Estrae i file da un archivio. La destinazione è obbligatoria. Usa -curr per est
 ]O0 | O1 | O2
              Sovrascrive sempre, salta sempre oppure chiede conferma. Predefinito: O2.
 ]Ppassword   Password usata per decifrare gli elementi protetti. P0 indica nessuna password. Le sessioni interattive richiedono in modo nascosto una password mancante o errata fino a tre volte. Con --silent o input reindirizzato non viene mostrata alcuna richiesta.
+]M0 | M1    Disattiva o attiva la propagazione della provenienza Internet (Mark-of-the-Web) su Windows. Predefinito: M1. M0 vale solo per questa estrazione e non rimuove i tag esistenti. Un avviso resta visibile con --silent.
 ]K0 | K1    Nasconde o mostra l'indicatore di avanzamento. Predefinito: K1.
 ]Dattributi  Estrae file con attributi A, H, R, S o Z. X accetta qualsiasi attributo.
 ] +[file]    Include il percorso di un file o di una cartella, eventualmente con caratteri jolly. Ripetibile.
