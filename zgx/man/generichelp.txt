@@ -52,3 +52,13 @@ If a command name is not recognised, zg displays a message and exits with code 9
 To check an archive without extracting files, use zg -test archive. Help: zg -help -test.
 
 The -split command is not available in zgx. If you use it, zg reports an unrecognised command and exits with code 99.
+
+Internet origin (Mark-of-the-Web)
+On Windows, -extract and -x propagate the archive's Internet (ZoneId=3) or Restricted (ZoneId=4) origin to all extracted file types by default, including SQX. HostUrl and ReferrerUrl are retained. The default is M1; an archive without an Internet or Restricted tag does not add one to its contents.
+
+Use M0 to disable inheritance for the current operation. It displays a warning even with --silent, retains tags already present in staging, and leaves skipped files untouched. The next invocation defaults to M1 again. Linux and macOS do not read or write Windows ADS.
+
+zg -extract downloaded.zip extracted O1 M1
+zg -extract downloaded.zip extracted-without-inheritance O1 M0
+
+If the archive's origin stream cannot be read, or the destination cannot store the tag, extraction reports an I/O error (code 30). Choose a destination that supports ADS or explicitly select M0 for that operation. A file is published only after marking succeeds; a failure before publication preserves that file's existing destination. Files already extracted successfully remain in place. M0 does not disable ZIP bomb checks.

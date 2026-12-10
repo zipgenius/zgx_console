@@ -5,11 +5,13 @@ Requires beautifulsoup4, markdownify and playwright (with Chromium installed).
 from pathlib import Path
 import asyncio
 import os
+import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 from markdownify import markdownify
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = ET.parse(ROOT / 'zgx/zg.csproj').getroot().findtext('PropertyGroup/VersionPrefix')
 PAGES = {'it': 'Guida-completa', 'en': 'Command-reference'}
 PRINT_CSS = '''
 @page { size:A4; margin:16mm 14mm 18mm; }
@@ -29,6 +31,7 @@ table { display:table; font-size:9pt; overflow:visible; }
 thead { display:table-header-group; }
 tr, pre, .note { break-inside:avoid; }
 th,td { padding:6px; overflow-wrap:anywhere; }
+th:first-child, td:first-child { min-width:100px; }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:8.5pt; }
 footer { padding:0; font-size:9pt; }
 '''
@@ -42,6 +45,11 @@ async def main():
         for lang, name in PAGES.items():
             source = ROOT / f'zgx/help/{lang}/index.html'
             soup = BeautifulSoup(source.read_text(encoding='utf-8'), 'html.parser')
+            # Use the same version and date as the HTML, rather than a second
+            # hardcoded release stamp that can leave the exported guides stale.
+            stamp = soup.find('header').find('time')
+            assert stamp and VERSION in stamp.parent.get_text(), source
+            intro = stamp.parent.get_text(' ', strip=True).replace('—', '-')
             main = soup.find('main')
             # Preserve explicit HTML IDs: translated titles do not always match them.
             for section in main.find_all('section', id=True):
@@ -50,8 +58,6 @@ async def main():
             import re
             body = re.sub(r'WIKI\\?_ANCHOR\\?_(.*?)\\?_END',
                           lambda m: '<a name="' + m[1].replace('\\', '') + '"></a>', body)
-            intro = ('Versione 10.0.2 - 16 novembre 2026' if lang == 'it'
-                     else 'Version 10.0.2 - 16 November 2026')
             download = f'https://github.com/zipgenius/zgx_console/wiki/downloads/ZipGenius-X-console-{lang}.pdf'
             wiki = f'# ZipGenius X console\n\n{intro}\n\n[Italiano](Guida-completa) | [English](Command-reference) | [PDF]({download})\n\n' + body
             (ROOT / f'docs/wiki/{name}.md').write_text(wiki, encoding='utf-8')

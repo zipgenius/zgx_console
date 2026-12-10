@@ -10,7 +10,7 @@ Estrae i file da un archivio. La destinazione è obbligatoria. Usa -curr per est
 ]O0 | O1 | O2
              Sovrascrive sempre, salta sempre oppure chiede conferma. Predefinito: O2.
 ]Ppassword   Password usata per decifrare gli elementi protetti. P0 indica nessuna password. Le sessioni interattive richiedono in modo nascosto una password mancante o errata fino a tre volte. Con --silent o input reindirizzato non viene mostrata alcuna richiesta.
-]M0 | M1    Disattiva o attiva la propagazione della provenienza Internet (Mark-of-the-Web) su Windows. Predefinito: M1. M0 vale solo per questa estrazione e non rimuove i tag esistenti. Un avviso resta visibile con --silent.
+]M0 | M1    Disattiva o attiva la propagazione della provenienza Internet (Mark-of-the-Web) su Windows. Predefinito: M1. M0 vale solo per questa estrazione; conserva i tag nello staging e i file saltati. Un avviso resta visibile con --silent.
 ]K0 | K1    Nasconde o mostra l'indicatore di avanzamento. Predefinito: K1.
 ]Dattributi  Estrae file con attributi A, H, R, S o Z. X accetta qualsiasi attributo.
 ] +[file]    Include il percorso di un file o di una cartella, eventualmente con caratteri jolly. Ripetibile.
@@ -21,6 +21,17 @@ Segnaposto per la destinazione: [DOCS], [MUSIC], [PICS], [VIDEO], [FAV], [SYS], 
 
 *zg -extract "C:\Archivi\foto.zip" "C:\Estratti" R1 F1 O0
 *zg -extract backup.7z -curr R1 Psegreta +"*.txt" -"bozza*"
+
+[Provenienza Internet (Mark-of-the-Web)
+Su Windows -extract e -x propagano per impostazione predefinita la provenienza Internet (ZoneId=3) o Restricted (ZoneId=4) dell'archivio a tutti i tipi di file estratti, compreso SQX. Sono conservati HostUrl e ReferrerUrl. Il valore predefinito è M1; un archivio senza tag Internet o Restricted non ne aggiunge ai contenuti.
+
+Usa M0 per disattivare la propagazione nella singola operazione. Mostra un avviso anche con --silent, conserva i tag già presenti nello staging e lascia invariati i file saltati. L'invocazione successiva torna al valore predefinito M1. Linux e macOS non leggono né scrivono gli ADS di Windows.
+
+zg -extract scaricato.zip estratti O1 M1
+zg -extract scaricato.zip estratti-senza-propagazione O1 M0
+
+Se il tag dell'archivio non è leggibile o la destinazione non può memorizzarlo, l'estrazione segnala un errore I/O (codice 30). Scegli una destinazione che supporti gli ADS oppure indica esplicitamente M0 per quella operazione. Un file viene pubblicato solo dopo la marcatura; un errore precedente alla pubblicazione preserva la sua destinazione preesistente. I file già estratti correttamente restano presenti. M0 non disattiva i controlli contro le ZipBomb.
+
 
 Prima di estrarre, zg controlla lo ZIP. Un avviso consente di continuare; un rischio alto o un controllo incompleto bloccano l'estrazione prima di creare la cartella di destinazione. Il controllo riguarda l'intero ZIP, anche quando scegli di estrarre soltanto alcuni file.
 La protezione è sempre attiva e gli avvisi restano visibili anche con --silent. Rischio alto: codice 42; controllo incompleto: codice 43. Un avviso da solo non cambia il codice di successo.

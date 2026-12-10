@@ -1,6 +1,6 @@
 # ZipGenius X console
 
-Versione 10.0.2 - 16 novembre 2026
+Versione 10.0.3 - 10 dicembre 2026
 
 [Italiano](Guida-completa) | [English](Command-reference) | [PDF](https://github.com/zipgenius/zgx_console/wiki/downloads/ZipGenius-X-console-it.pdf)
 
@@ -167,6 +167,7 @@ Su Linux l’estrazione WIM richiede wimlib, supporta una sola immagine e rifiut
 | `N0 N1` | Estrae nella destinazione oppure crea al suo interno una sottocartella con il nome dell'archivio. Predefinito: N0. |
 | `O0 O1 O2` | In presenza di file già esistenti: li sovrascrive, li salta oppure chiede all'utente cosa fare. Predefinito: O2. |
 | `Ppassword` | Specifica la password necessaria per decomprimere un archivio protetto. Se manca o non è corretta, nelle sessioni interattive viene richiesta fino a tre volte; `Esc` annulla l'operazione. Con `--silent` non viene mostrata alcuna richiesta. |
+| `M0 M1` | Disattiva o attiva la propagazione della provenienza Internet su Windows. Predefinito: M1. M0 vale solo per questa estrazione. |
 | `K0 K1` | Nasconde oppure mostra l'indicatore di avanzamento. Predefinito: K1. |
 | `+[file]` | Include nell'estrazione il file, la cartella o la maschera specificata. Sono ammessi i caratteri jolly `*` e `?`; il parametro è ripetibile. |
 | `-[file]` | Esclude dall'estrazione il file, la cartella o la maschera specificata. Sono ammessi i caratteri jolly `*` e `?`; il parametro è ripetibile. |
@@ -197,6 +198,19 @@ zg -extract "C:\Archivi\foto.zip" "C:\Estratti\Foto" R1 F1 O0
 zg -extract "C:\Archivi\protetto.7z" "D:\Ripristino" R1 F1 O0 --noprogress
 zg -extract "C:\Archivi\backup.7z" -curr R1 Psegreta +"*.txt" --silent
 ```
+
+### Provenienza Internet (Mark-of-the-Web)
+
+Su Windows `-extract` e `-x` propagano per impostazione predefinita la provenienza Internet (`ZoneId=3`) o Restricted (`ZoneId=4`) dell'archivio a tutti i tipi di file estratti, compreso SQX. Sono conservati `HostUrl` e `ReferrerUrl`. Il valore predefinito è `M1`; un archivio senza tag Internet o Restricted non ne aggiunge ai contenuti.
+
+Usa `M0` per disattivare la propagazione nella singola operazione. Mostra un avviso anche con `--silent`, conserva i tag già presenti nello staging e lascia invariati i file saltati. L'invocazione successiva torna al valore predefinito `M1`. Linux e macOS non leggono né scrivono gli ADS di Windows.
+
+```
+zg -extract scaricato.zip estratti O1 M1
+zg -extract scaricato.zip estratti-senza-propagazione O1 M0
+```
+
+Se il tag dell'archivio non è leggibile o la destinazione non può memorizzarlo, l'estrazione segnala un errore I/O (codice `30`). Scegli una destinazione che supporti gli ADS oppure indica esplicitamente `M0` per quella operazione. Un file viene pubblicato solo dopo la marcatura; un errore precedente alla pubblicazione preserva la sua destinazione preesistente. I file già estratti correttamente restano presenti. `M0` non disattiva i controlli contro le ZipBomb.
 
 ### Protezione ZIP
 

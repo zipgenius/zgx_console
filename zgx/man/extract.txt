@@ -10,7 +10,7 @@ Extracts files from an archive. The destination is mandatory. Use -curr to extra
 ]O0 | O1 | O2
              Always overwrite, always skip, or ask when a file exists. Default: O2.
 ]Ppassword   Password used to decrypt protected entries. P0 means no password. Interactive sessions securely request a missing or incorrect password up to three times. No prompt is shown with --silent or redirected input.
-]M0 | M1    Disable or enable Internet-origin (Mark-of-the-Web) inheritance on Windows. Default: M1. M0 applies only to this extraction and does not remove existing tags. A warning remains visible with --silent.
+]M0 | M1    Disable or enable Internet-origin (Mark-of-the-Web) inheritance on Windows. Default: M1. M0 applies only to this extraction; staged tags and skipped files are retained. A warning remains visible with --silent.
 ]K0 | K1    Hide or show the progress indicator. Default: K1.
 ]Dattributes
              Extract files having A, H, R, S or Z attributes. X accepts any attribute.
@@ -22,6 +22,17 @@ Destination placeholders: [DOCS], [MUSIC], [PICS], [VIDEO], [FAV], [SYS], [WIN],
 
 *zg -extract "C:\Archives\photos.zip" "C:\Extracted" R1 F1 O0
 *zg -extract backup.7z -curr R1 Psecret +"*.txt" -"draft*"
+
+[Internet origin (Mark-of-the-Web)
+On Windows, -extract and -x propagate the archive's Internet (ZoneId=3) or Restricted (ZoneId=4) origin to all extracted file types by default, including SQX. HostUrl and ReferrerUrl are retained. The default is M1; an archive without an Internet or Restricted tag does not add one to its contents.
+
+Use M0 to disable inheritance for the current operation. It displays a warning even with --silent, retains tags already present in staging, and leaves skipped files untouched. The next invocation defaults to M1 again. Linux and macOS do not read or write Windows ADS.
+
+zg -extract downloaded.zip extracted O1 M1
+zg -extract downloaded.zip extracted-without-inheritance O1 M0
+
+If the archive's origin stream cannot be read, or the destination cannot store the tag, extraction reports an I/O error (code 30). Choose a destination that supports ADS or explicitly select M0 for that operation. A file is published only after marking succeeds; a failure before publication preserves that file's existing destination. Files already extracted successfully remain in place. M0 does not disable ZIP bomb checks.
+
 
 Before extracting, zg checks the ZIP. A warning allows extraction to continue; high risk or an incomplete check stops it before the destination folder is created. The whole ZIP is checked, even when you select only a few files to extract.
 Protection is always on, and warnings remain visible with --silent. High risk: code 42; incomplete check: code 43. A warning alone does not change the success code.

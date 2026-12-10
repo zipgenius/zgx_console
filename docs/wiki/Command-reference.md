@@ -1,6 +1,6 @@
 # ZipGenius X console
 
-Version 10.0.2 - 16 November 2026
+Version 10.0.3 - 10 December 2026
 
 [Italiano](Guida-completa) | [English](Command-reference) | [PDF](https://github.com/zipgenius/zgx_console/wiki/downloads/ZipGenius-X-console-en.pdf)
 
@@ -167,6 +167,7 @@ On Linux WIM extraction requires wimlib, supports one image and rejects symbolic
 | `N0 N1` | Extract into the destination or create an archive-named subfolder inside it. Default: N0. |
 | `O0 O1 O2` | When files already exist: overwrite them, skip them, or ask the user. Default: O2. |
 | `Ppassword` | Specifies the password required to decompress a protected archive. If it is missing or incorrect, interactive sessions prompt up to three times; `Esc` cancels. No prompt is displayed with `--silent`. |
+| `M0 M1` | Disable or enable Internet-origin inheritance on Windows. Default: M1. M0 applies only to this extraction. |
 | `K0 K1` | Hide or show the progress indicator. Default: K1. |
 | `+[file]` | Include the specified file, folder, or wildcard in extraction. Wildcards `*` and `?` are supported; the parameter is repeatable. |
 | `-[file]` | Exclude the specified file, folder, or wildcard from extraction. Wildcards `*` and `?` are supported; the parameter is repeatable. |
@@ -197,6 +198,19 @@ zg -extract "C:\Archives\pictures.zip" "C:\Extracted\Pictures" R1 F1 O0
 zg -extract "C:\Archives\protected.7z" "D:\Restore" R1 F1 O0 --noprogress
 zg -extract "C:\Archives\backup.7z" -curr R1 Psecret +"*.txt" --silent
 ```
+
+### Internet origin (Mark-of-the-Web)
+
+On Windows, `-extract` and `-x` propagate the archive's Internet (`ZoneId=3`) or Restricted (`ZoneId=4`) origin to all extracted file types by default, including SQX. `HostUrl` and `ReferrerUrl` are retained. The default is `M1`; an archive without an Internet or Restricted tag does not add one to its contents.
+
+Use `M0` to disable inheritance for the current operation. It displays a warning even with `--silent`, retains tags already present in staging, and leaves skipped files untouched. The next invocation defaults to `M1` again. Linux and macOS do not read or write Windows ADS.
+
+```
+zg -extract downloaded.zip extracted O1 M1
+zg -extract downloaded.zip extracted-without-inheritance O1 M0
+```
+
+If the archive's origin stream cannot be read, or the destination cannot store the tag, extraction reports an I/O error (code `30`). Choose a destination that supports ADS or explicitly select `M0` for that operation. A file is published only after marking succeeds; a failure before publication preserves that file's existing destination. Files already extracted successfully remain in place. `M0` does not disable ZIP bomb checks.
 
 ### ZIP protection
 

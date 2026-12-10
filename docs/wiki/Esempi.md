@@ -63,6 +63,16 @@ zg -extract protected.zip extracted-protected O1
 
 Con `--silent` o input reindirizzato non viene chiesta la password: devi fornirla esplicitamente.
 
+## Provenienza Internet su Windows
+
+L'estrazione propaga per impostazione predefinita il Mark-of-the-Web dell'archivio (`M1`), per le zone Internet e Restricted. Per disattivare esplicitamente la propagazione nella singola operazione:
+
+```sh
+zg -extract documents.zip selected O1 M0
+```
+
+`M0` mostra un avviso anche con `--silent`, conserva i tag già nello staging e lascia invariati i file saltati. L'invocazione successiva torna al valore predefinito `M1`. Un errore di lettura o scrittura del tag restituisce il codice `30`: usa una destinazione che supporti gli ADS oppure scegli esplicitamente `M0`. Linux/macOS non usano gli ADS di Windows. I controlli ZipBomb restano attivi.
+
 ## Backup ZIP
 
 ```sh

@@ -68,6 +68,16 @@ zg -extract protected.zip extracted-protected O1
 
 With `--silent` or redirected input, supply the password explicitly; there is no interactive prompt.
 
+## Internet origin on Windows
+
+Extraction inherits the archive's Mark-of-the-Web by default (`M1`), for Internet and Restricted zones. To disable inheritance for one operation explicitly:
+
+```sh
+zg -extract documents.zip selected O1 M0
+```
+
+`M0` warns even with `--silent`; it retains tags already in staging and leaves skipped files untouched. The next invocation defaults to `M1` again. A tag read/write failure returns code `30`; use a destination that supports ADS, or choose `M0` explicitly. Linux/macOS do not use Windows ADS. ZIP bomb checks remain active.
+
 ## ZIP backups
 
 ```sh

@@ -38,3 +38,13 @@ Se il nome del comando non è riconosciuto, zg mostra un messaggio e termina con
 Per controllare un archivio senza estrarre file usa zg -test archivio. Guida: zg -help -test.
 
 Il comando -split non è disponibile in zgx. Se lo usi, zg segnala un comando non riconosciuto e termina con codice 99.
+
+Provenienza Internet (Mark-of-the-Web)
+Su Windows -extract e -x propagano per impostazione predefinita la provenienza Internet (ZoneId=3) o Restricted (ZoneId=4) dell'archivio a tutti i tipi di file estratti, compreso SQX. Sono conservati HostUrl e ReferrerUrl. Il valore predefinito è M1; un archivio senza tag Internet o Restricted non ne aggiunge ai contenuti.
+
+Usa M0 per disattivare la propagazione nella singola operazione. Mostra un avviso anche con --silent, conserva i tag già presenti nello staging e lascia invariati i file saltati. L'invocazione successiva torna al valore predefinito M1. Linux e macOS non leggono né scrivono gli ADS di Windows.
+
+zg -extract scaricato.zip estratti O1 M1
+zg -extract scaricato.zip estratti-senza-propagazione O1 M0
+
+Se il tag dell'archivio non è leggibile o la destinazione non può memorizzarlo, l'estrazione segnala un errore I/O (codice 30). Scegli una destinazione che supporti gli ADS oppure indica esplicitamente M0 per quella operazione. Un file viene pubblicato solo dopo la marcatura; un errore precedente alla pubblicazione preserva la sua destinazione preesistente. I file già estratti correttamente restano presenti. M0 non disattiva i controlli contro le ZipBomb.

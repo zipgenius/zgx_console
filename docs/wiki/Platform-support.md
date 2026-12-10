@@ -27,6 +27,10 @@ Codes `42` and `43` mean high risk and incomplete inspection respectively. `-lis
 
 An incomplete check does not prove the archive is malicious. Ask the sender for a fresh or trusted copy when blocked. These checks are not a virus scan; a successful test is not a guarantee that running the extracted contents is safe. See [ZIP security details](https://github.com/zipgenius/zgx_console/blob/main/zgx/ZIP-SECURITY.md).
 
+## Internet-origin tags on Windows
+
+`-extract` and `-x` inherit Internet/Restricted Mark-of-the-Web tags by default (`M1`), including SQX. `M0` disables inheritance for that operation and warns even with `--silent`; it does not strip already marked staged files or alter skipped files. Linux/macOS skip ADS handling. An unreadable archive tag or an unwritable destination tag returns `30`. A failure before publication preserves that file's existing destination; files already extracted successfully remain.
+
 ## Common problems
 
 | Symptom | What to check |
@@ -36,6 +40,7 @@ An incomplete check does not prove the archive is malicious. Ask the sender for 
 | Permission denied on Unix | Verify executable permission (`chmod +x zg`), filesystem mount policy and destination permissions |
 | Missing native library / unsupported operation | Keep the complete distribution together; verify CPU, system dependencies and the format limits above |
 | No password prompt | `--silent` or redirected input disables interactive prompting; supply the password explicitly when automating |
+| Code 30 during marked extraction | Check access to the archive origin stream and destination ADS support; choose a supporting destination or explicitly use M0 for this operation |
 | Code 7 | The current engine, platform or sandbox does not support the operation; SQX testing is not available |
 | Code 9 from `-info` | The metadata report is incomplete; keep required disk parents/extents and check reader limitations |
 | Codes 42/43 | Read the security diagnostic; there is no flag to bypass the block |
@@ -62,3 +67,5 @@ La protezione ZipBomb è sempre attiva per ZIP e file basati su ZIP, anche rinom
 Se `zg` non viene trovato, riapri completamente il terminale e verifica il PATH. Se parte un'altra versione, controlla `Get-Command zg -All` e `where.exe zg` su Windows, oppure `command -v zg` su Unix; usa `zg -yourpath` e, se necessario, il percorso completo. Su Unix verifica il permesso di esecuzione e i permessi della destinazione. Mantieni tutti i file della distribuzione e controlla le dipendenze di sistema.
 
 Con `--silent` o input reindirizzato non vengono chieste password. Snap limita file nascosti e percorsi di sistema; per supporti rimovibili usa l'interfaccia dedicata. Con Flatpak preferisci percorsi assoluti accessibili nel sandbox. I pacchetti sono non firmati: segui le regole della tua organizzazione per l'installazione.
+
+Su Windows `-extract` e `-x` propagano per impostazione predefinita il Mark-of-the-Web Internet/Restricted (`M1`), compreso SQX. `M0` disattiva la propagazione per quella operazione e avvisa anche con `--silent`; conserva i tag già nello staging e non modifica i file saltati. Linux/macOS non usano gli ADS. Un tag sorgente non leggibile o un tag destinazione non scrivibile restituisce `30`: verifica i permessi e il supporto ADS, scegli un'altra destinazione oppure indica esplicitamente `M0`. Un errore prima della pubblicazione preserva la destinazione preesistente di quel file; i file già estratti correttamente restano presenti.
