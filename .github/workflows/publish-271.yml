@@ -25,9 +25,10 @@ jobs:
           set -euo pipefail
           mkdir dist
           cd dist
-          for suffix in -1-x86_64.pkg.tar.zst -1.x86_64.rpm -{linux,osx}-{arm64,x64}.tar.gz -win-{arm64,x64}.zip -win-x64{.msi,-user.msi,-setup.exe} -x86_64.flatpak; do
+          for suffix in -1-x86_64.pkg.tar.zst -1.x86_64.rpm -linux-arm64.tar.gz -osx-{arm64,x64}.tar.gz -win-{arm64,x64}.zip -win-x64{.msi,-user.msi,-setup.exe} -x86_64.flatpak; do
             cp ../packages/*/zg-console-10.0.3.271"$suffix" .
           done
+          cp ../packages/packages-linux-x64/zg-console-10.0.3.271-linux-x64.tar.gz .
           cp ../packages/*/zg-console_10.0.3.271-1_amd64.deb .
           cp ../packages/*/zg-console_10.0.3.271_amd64.snap .
           test "$(find . -type f -size +0c | wc -l)" = 14
