@@ -1,0 +1,45 @@
+name: Publish verified build 271
+on:
+  push:
+    branches: [publish/build-271]
+    paths: [.github/workflows/publish-271.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_REPO: zipgenius/zgx_console
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: e7ae37a121926807546f0e81be4d0547e72200fb
+    steps:
+      - name: Confirm source and download the nine build artifacts
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/actions/runs/49902378251 | jq -e --arg sha "$SOURCE" '.head_sha == $sha and .conclusion == "success" and .head_branch == "main"'
+          gh run download 49902378251 --dir packages --pattern 'packages-*'
+          test "$(find packages -mindepth 1 -maxdepth 1 -type d | wc -l)" = 9
+      - name: Check filenames, DEB dependency and checksums
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          for suffix in -1-x86_64.pkg.tar.zst -1.x86_64.rpm -linux-arm64.tar.gz -osx-{arm64,x64}.tar.gz -win-{arm64,x64}.zip -win-x64{.msi,-user.msi,-setup.exe} -x86_64.flatpak; do
+            cp ../packages/*/zg-console-10.0.3.271"$suffix" .
+          done
+          cp ../packages/packages-linux-x64/zg-console-10.0.3.271-linux-x64.tar.gz .
+          cp ../packages/*/zg-console_10.0.3.271-1_amd64.deb .
+          cp ../packages/*/zg-console_10.0.3.271_amd64.snap .
+          test "$(find . -type f -size +0c | wc -l)" = 14
+          dpkg-deb -f *.deb Depends | grep -w libicu70
+          sha256sum * > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Stage assets and publish
+        run: |
+          set -euo pipefail
+          cd dist
+          tag=v10.0.3.271
+          gh release create "$tag" --target "$SOURCE" --draft --title "ZipGenius X Console 10.0.3.271" --notes "The Debian package now accepts libicu70 on Ubuntu 22.04 and Zorin OS 17. Snap builds can use Amazon ECR Public when Docker Hub is unavailable. SHA256SUMS covers all 14 packages." ./*
+          gh release view "$tag" --json assets | jq -e '(.assets | length) == 15 and all(.assets[]; .state == "uploaded" and .size > 0)'
+          gh release edit "$tag" --draft=false --latest
