@@ -1,0 +1,40 @@
+name: Check Windows startup 271
+on:
+  push:
+    branches: [verify/windows-271]
+permissions: {}
+jobs:
+  startup:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, asset: win-x64.msi, digest: 16AD9C8FC88D48BAE29896CF035E2AADAF68A24DB18A785D844FF3787B0FC1A2}
+          - {os: windows-2022, asset: win-x64-user.msi, digest: 08B2F90C173AA5ACE0F3E0CBDD0B96FBDF85274BF8001953A1FA05E780E80BDD}
+          - {os: windows-11-arm, asset: win-arm64.zip, digest: 56A416B0554D37A0C0D87E7A5082BDEDFD1F3EF14C4120BA3B085B57B9DF5547}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - shell: pwsh
+        run: |
+          $file="zg-console-10.0.3.271-${{ matrix.asset }}"
+          Invoke-WebRequest "https://github.com/zipgenius/zgx_console/releases/download/v10.0.3.271/$file" -OutFile $file
+          if ((Get-FileHash $file).Hash -ne '${{ matrix.digest }}') { throw 'Checksum mismatch' }
+          if ($file.EndsWith('.zip')) {
+            Expand-Archive $file -DestinationPath unpack
+            $exe=(Resolve-Path unpack/zg-console-10.0.3.271-win-arm64/zg.exe).Path
+          } else {
+            $msi=Start-Process msiexec -ArgumentList "/i $file /qn /norestart" -Wait -PassThru
+            Write-Host "MSI result $($msi.ExitCode)"
+            if ($msi.ExitCode -ne 0) { throw 'MSI failed' }
+            $env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')
+            $exe=(Get-Command zg.exe -ErrorAction Stop).Source
+          }
+          Write-Host "Executable $exe"
+          $p=Start-Process $exe -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru
+          if (!$p.WaitForExit(20000)) { $p.Kill(); throw 'Timeout' }
+          $p.WaitForExit()
+          Write-Host "No arguments result $($p.ExitCode)"
+          Get-Content out.txt -TotalCount 5
+          Get-Content err.txt -TotalCount 5
+          if ($p.ExitCode -ne 0 -or !(Select-String '10\.0\.3\.271' out.txt)) { throw 'Unexpected startup' }
