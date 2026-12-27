@@ -63,6 +63,26 @@ Extract the whole ZIP into a permanent folder. In PowerShell, from that folder:
 
 Then remove the extracted folder if no longer needed. Use the same scope used at installation. `-uninstall` removes PATH registration, not application files.
 
+## Ubuntu 26.04 LTS (amd64)
+
+The [ZipGenius X Console PPA](https://launchpad.net/~zipgenius/+archive/ubuntu/zgx-console) is available only for Ubuntu 26.04 LTS (Resolute) on amd64. Add it once to receive updates through APT.
+
+```sh
+sudo add-apt-repository ppa:zipgenius/zgx-console
+sudo apt update
+sudo apt install zg-console
+zg -help
+```
+
+To install version 10.0.3.271-1ubuntu1~ppa1~26.04.1 without adding the PPA, [download the .deb](https://ppa.launchpadcontent.net/zipgenius/zgx-console/ubuntu/pool/main/z/zg-console/zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb). In the download directory, check that the first command prints the SHA-256 value below before running the second command.
+
+SHA-256 · `083b16ca54ac56619abd25abeab0ae78df105d329aa55075c14c657cc472e474`
+
+```sh
+sha256sum zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb
+sudo apt install ./zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb
+```
+
 ## Linux system packages (x64)
 
 Install the format for your distribution; use one package manager, not DEB and RPM in the same filesystem:

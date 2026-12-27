@@ -64,6 +64,26 @@ Prima di spostare o cancellare la cartella, rimuovi la registrazione con lo stes
 
 Successivamente puoi eliminare la cartella estratta. `-uninstall` rimuove il riferimento dal PATH, non i file.
 
+## Ubuntu 26.04 LTS (amd64)
+
+Il [PPA di ZipGenius X Console](https://launchpad.net/~zipgenius/+archive/ubuntu/zgx-console) è disponibile solo per Ubuntu 26.04 LTS (Resolute) su amd64. Aggiungilo una volta per ricevere gli aggiornamenti tramite APT.
+
+```sh
+sudo add-apt-repository ppa:zipgenius/zgx-console
+sudo apt update
+sudo apt install zg-console
+zg -help
+```
+
+Per installare la versione 10.0.3.271-1ubuntu1~ppa1~26.04.1 senza aggiungere il PPA, [scarica il pacchetto .deb](https://ppa.launchpadcontent.net/zipgenius/zgx-console/ubuntu/pool/main/z/zg-console/zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb). Nella cartella del download, verifica che il risultato del primo comando corrisponda al valore SHA-256 riportato sotto prima di procedere con il secondo.
+
+SHA-256 · `083b16ca54ac56619abd25abeab0ae78df105d329aa55075c14c657cc472e474`
+
+```sh
+sha256sum zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb
+sudo apt install ./zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb
+```
+
 ## Linux: installazione di sistema x64
 
 Usa il formato della tua distribuzione. Non installare DEB e RPM nello stesso filesystem.

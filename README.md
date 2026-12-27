@@ -4,6 +4,21 @@ Standalone command-line archive utility, extracted from ZipGenius X. Current pro
 
 ## Install and use
 
+### Ubuntu 26.04 LTS (amd64)
+
+The [ZipGenius X Console PPA](https://launchpad.net/~zipgenius/+archive/ubuntu/zgx-console) is available only for Ubuntu 26.04 LTS (Resolute) on amd64. Add it once to receive updates through APT.
+
+```sh
+sudo add-apt-repository ppa:zipgenius/zgx-console
+sudo apt update
+sudo apt install zg-console
+zg -help
+```
+
+[Download the .deb for 10.0.3.271-1ubuntu1~ppa1~26.04.1](https://ppa.launchpadcontent.net/zipgenius/zgx-console/ubuntu/pool/main/z/zg-console/zg-console_10.0.3.271-1ubuntu1~ppa1~26.04.1_amd64.deb) or see the [installation guide](docs/wiki/Installation.md#ubuntu-2604-lts-amd64) for checksum verification.
+
+### Other installation options
+
 Download a package matching your operating system and CPU from [Releases](https://github.com/zipgenius/zgx_console/releases). If no release is available, use a successful run in [Actions](https://github.com/zipgenius/zgx_console/actions); build artifacts expire after 14 days. Distributed packages include .NET; the SDK is only needed to build from source.
 
 - **Windows x64:** run the unified `-win-x64-setup.exe`. Choose current-user installation (default) or all users (administrator required). Fully close and reopen your terminal afterwards.
